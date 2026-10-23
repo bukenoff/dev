@@ -18,6 +18,7 @@ return {
         "phpactor",
         "cssls",
         "tailwindcss",
+        "vue_ls",
         "kotlin_lsp",
         "lua_ls",
         "emmet_ls",
@@ -28,6 +29,7 @@ return {
         "jdtls",
       },
       automatic_installation = true,
+      automatic_enable = false,
     }
 
     mason_null_ls.setup {

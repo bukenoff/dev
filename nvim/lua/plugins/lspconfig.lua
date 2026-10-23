@@ -79,9 +79,20 @@ return {
       ),
     }
 
+    local vue_plugin = {
+      name = "@vue/typescript-plugin",
+      location = vim.fn.stdpath "data" .. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
+      languages = { "vue" },
+      configNamespace = "typescript",
+    }
+
     lspconfig["ts_ls"].setup {
       capabilities = capabilities,
       on_attach = on_attach,
+      filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
+      init_options = {
+        plugins = { vue_plugin },
+      },
       root_dir = lspconfig.util.root_pattern ".git",
     }
 
@@ -98,7 +109,7 @@ return {
     lspconfig["emmet_ls"].setup {
       capabilities = capabilities,
       on_attach = on_attach,
-      filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte" },
+      filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte", "vue" },
     }
 
     lspconfig["lua_ls"].setup {
@@ -165,5 +176,11 @@ return {
       single_file_support = false,
       on_attach = on_attach,
     }
+
+    vim.lsp.config("vue_ls", {
+      capabilities = capabilities,
+      on_attach = on_attach,
+    })
+    vim.lsp.enable "vue_ls"
   end,
 }
