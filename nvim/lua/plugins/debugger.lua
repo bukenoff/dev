@@ -20,6 +20,27 @@ return {
       handlers = {},
     }
 
+    -- 1. Configure the PHP Adapter
+    dap.adapters.php = {
+      type = "executable",
+      command = "node",
+      args = { os.getenv "HOME" .. "/vscode-php-debug/out/phpDebug.js" },
+    }
+
+    -- 2. Configure PHP debugging behavior
+    dap.configurations.php = {
+      {
+        type = "php",
+        request = "launch",
+        name = "Listen for Xdebug",
+        port = 9003, -- Must match your xdebug.ini port
+        -- If debugging on a remote server/Docker container, map paths:
+        -- pathMappings = {
+        --   ["/var/web/html"] = "${workspaceFolder}"
+        -- }
+      },
+    }
+
     dap.listeners.before.attach.dapui_config = function()
       dapui.open()
     end

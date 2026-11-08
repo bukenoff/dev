@@ -14,17 +14,20 @@ return {
         html = { "prettier" },
         vue = { "prettier" },
         -- json = { "prettier" },
+        php = {},
         yaml = { "prettier" },
         markdown = { "prettier" },
         lua = { "stylua" },
         python = { "isort", "black" },
         cs = { "csharpier" },
       },
-      format_on_save = {
-        lsp_fallback = true,
-        async = false,
-        timeout_ms = 1000,
-      },
+      format_on_save = function(bufnr)
+        -- Disable auto-format on save for php files
+        if vim.bo[bufnr].filetype == "php" then
+          return
+        end
+        return { timeout_ms = 1000, lsp_format = "fallback" }
+      end,
     }
 
     vim.keymap.set({ "n", "v" }, "<leader>mp", function()
