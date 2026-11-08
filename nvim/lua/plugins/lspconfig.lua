@@ -177,6 +177,21 @@ return {
       on_attach = on_attach,
     }
 
+    vim.lsp.config("roslyn_ls", {
+      capabilities = capabilities,
+    })
+    vim.lsp.enable "roslyn_ls"
+
+    vim.api.nvim_create_autocmd("LspAttach", {
+      callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == "roslyn_ls" then
+          on_attach(client, args.buf)
+        end
+      end,
+      desc = "C# keymaps",
+    })
+
     vim.lsp.config("vue_ls", {
       capabilities = capabilities,
       on_attach = on_attach,

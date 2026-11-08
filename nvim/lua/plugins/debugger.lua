@@ -4,6 +4,8 @@ return {
     "rcarriga/nvim-dap-ui",
     "leoluz/nvim-dap-go",
     "nvim-neotest/nvim-nio",
+    "jay-babu/mason-nvim-dap.nvim",
+    "williamboman/mason.nvim",
   },
   config = function()
     local dap = require "dap"
@@ -11,6 +13,12 @@ return {
 
     require("dap-go").setup()
     require("dapui").setup()
+
+    require("mason-nvim-dap").setup {
+      ensure_installed = { "coreclr" },
+      automatic_installation = true,
+      handlers = {},
+    }
 
     dap.listeners.before.attach.dapui_config = function()
       dapui.open()
