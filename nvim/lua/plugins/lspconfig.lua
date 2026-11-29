@@ -173,6 +173,11 @@ return {
       on_attach = on_attach,
     }
 
+    vim.lsp.config("pyright", {
+      capabilities = capabilities,
+    })
+    vim.lsp.enable "pyright"
+
     vim.lsp.config("roslyn_ls", {
       capabilities = capabilities,
     })
@@ -181,11 +186,11 @@ return {
     vim.api.nvim_create_autocmd("LspAttach", {
       callback = function(args)
         local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if client and client.name == "roslyn_ls" then
+        if client and (client.name == "roslyn_ls" or client.name == "pyright") then
           on_attach(client, args.buf)
         end
       end,
-      desc = "C# keymaps",
+      desc = "C# and Python LSP keymaps",
     })
 
     vim.lsp.config("vue_ls", {

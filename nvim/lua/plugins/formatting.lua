@@ -20,6 +20,8 @@ return {
         lua = { "stylua" },
         python = { "isort", "black" },
         cs = { "csharpier" },
+        c = { "clang-format" },
+        cpp = { "clang-format" },
       },
       format_on_save = function(bufnr)
         -- Disable auto-format on save for php files

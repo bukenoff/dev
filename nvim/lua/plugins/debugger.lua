@@ -14,10 +14,33 @@ return {
     require("dap-go").setup()
     require("dapui").setup()
 
-    require("mason-nvim-dap").setup {
-      ensure_installed = { "coreclr", "codelldb", "js-debug-adapter" },
+    local mason_dap = require "mason-nvim-dap"
+    mason_dap.setup {
+      ensure_installed = { "coreclr", "codelldb", "js-debug-adapter", "python" },
       automatic_installation = true,
-      handlers = {},
+      handlers = {
+        python = function(config)
+          config.adapters.command = "debugpy-adapter"
+          config.configurations[1].pythonPath = function()
+            local workspace = vim.fn.getcwd()
+            local active_env = vim.env.VIRTUAL_ENV or vim.env.CONDA_PREFIX
+            local environments = { workspace .. "/.venv", workspace .. "/venv" }
+            if active_env then
+              table.insert(environments, 1, active_env)
+            end
+
+            local python = vim.fn.has "win32" == 1 and "/Scripts/python.exe" or "/bin/python"
+            for _, env in ipairs(environments) do
+              local interpreter = env .. python
+              if vim.fn.executable(interpreter) == 1 then
+                return interpreter
+              end
+            end
+            return vim.fn.executable "python3" == 1 and "python3" or "python"
+          end
+          mason_dap.default_setup(config)
+        end,
+      },
     }
 
     dap.adapters.codelldb = {
@@ -62,6 +85,16 @@ return {
       },
     }
 
+    dap.adapters["pwa-chrome"] = {
+      type = "server",
+      host = "127.0.0.1",
+      port = "${port}",
+      executable = {
+        command = "js-debug-adapter",
+        args = { "${port}" },
+      },
+    }
+
     local js_skip_files = { "<node_internals>/**", "**/node_modules/**" }
     local js_debug_config = {
       {
@@ -80,6 +113,27 @@ return {
         request = "launch",
         program = "${file}",
         cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        skipFiles = js_skip_files,
+      },
+      {
+        name = "Launch Chrome (browser)",
+        type = "pwa-chrome",
+        request = "launch",
+        url = function()
+          return vim.fn.input("URL: ", "http://localhost:5173")
+        end,
+        webRoot = "${workspaceFolder}",
+        runtimeExecutable = vim.fn.exepath "google-chrome",
+        sourceMaps = true,
+        skipFiles = js_skip_files,
+      },
+      {
+        name = "Attach Chrome (port 9222)",
+        type = "pwa-chrome",
+        request = "attach",
+        port = 9222,
+        webRoot = "${workspaceFolder}",
         sourceMaps = true,
         skipFiles = js_skip_files,
       },
