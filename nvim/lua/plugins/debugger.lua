@@ -15,7 +15,7 @@ return {
     require("dapui").setup()
 
     require("mason-nvim-dap").setup {
-      ensure_installed = { "coreclr", "codelldb" },
+      ensure_installed = { "coreclr", "codelldb", "js-debug-adapter" },
       automatic_installation = true,
       handlers = {},
     }
@@ -51,6 +51,52 @@ return {
 
     dap.configurations.c = codelldb_config
     dap.configurations.cpp = codelldb_config
+
+    dap.adapters["pwa-node"] = {
+      type = "server",
+      host = "127.0.0.1",
+      port = "${port}",
+      executable = {
+        command = "js-debug-adapter",
+        args = { "${port}" },
+      },
+    }
+
+    local js_skip_files = { "<node_internals>/**", "**/node_modules/**" }
+    local js_debug_config = {
+      {
+        name = "Launch file (tsx)",
+        type = "pwa-node",
+        request = "launch",
+        runtimeExecutable = "tsx",
+        args = { "${file}" },
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        skipFiles = js_skip_files,
+      },
+      {
+        name = "Launch file (node/compiled JS)",
+        type = "pwa-node",
+        request = "launch",
+        program = "${file}",
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        skipFiles = js_skip_files,
+      },
+      {
+        name = "Attach to node (port 9229)",
+        type = "pwa-node",
+        request = "attach",
+        port = 9229,
+        cwd = "${workspaceFolder}",
+        sourceMaps = true,
+        skipFiles = js_skip_files,
+      },
+    }
+
+    for _, language in ipairs { "typescript", "typescriptreact", "javascript", "javascriptreact" } do
+      dap.configurations[language] = js_debug_config
+    end
 
     -- 1. Configure the PHP Adapter
     dap.adapters.php = {
