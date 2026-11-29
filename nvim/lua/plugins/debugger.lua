@@ -15,10 +15,42 @@ return {
     require("dapui").setup()
 
     require("mason-nvim-dap").setup {
-      ensure_installed = { "coreclr" },
+      ensure_installed = { "coreclr", "codelldb" },
       automatic_installation = true,
       handlers = {},
     }
+
+    dap.adapters.codelldb = {
+      type = "server",
+      port = "${port}",
+      executable = {
+        command = vim.fn.stdpath "data" .. "/mason/bin/codelldb",
+        args = { "--port", "${port}" },
+      },
+    }
+
+    local codelldb_config = {
+      {
+        name = "Launch file",
+        type = "codelldb",
+        request = "launch",
+        program = function()
+          return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+        end,
+        cwd = "${workspaceFolder}",
+        stopOnEntry = false,
+      },
+      {
+        name = "Attach to process",
+        type = "codelldb",
+        request = "attach",
+        pid = require("dap.utils").pick_process,
+        cwd = "${workspaceFolder}",
+      },
+    }
+
+    dap.configurations.c = codelldb_config
+    dap.configurations.cpp = codelldb_config
 
     -- 1. Configure the PHP Adapter
     dap.adapters.php = {
