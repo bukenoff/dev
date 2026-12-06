@@ -188,9 +188,10 @@ return {
 
     vim.keymap.set("n", "<Leader>dc", function()
       dap.continue()
-    end)
+    end, { desc = "DAP continue" })
+
     vim.keymap.set("n", "<Leader>db", function()
       dap.toggle_breakpoint()
-    end)
+    end, { desc = "DAP toggle breakpoint" })
   end,
 }
