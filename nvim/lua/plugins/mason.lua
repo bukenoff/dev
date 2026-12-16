@@ -29,6 +29,7 @@ return {
         "biome",
         "jdtls",
         "roslyn_ls",
+        "prismals",
       },
       automatic_installation = true,
       automatic_enable = false,

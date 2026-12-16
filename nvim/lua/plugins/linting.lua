@@ -2,7 +2,9 @@ return {
   "mfussenegger/nvim-lint",
   event = { "BufReadPre", "BufNewFile" },
   config = function()
-    local lint = require("lint")
+    local lint = require "lint"
+
+    lint.linters.pylint.cmd = vim.fn.getcwd() .. "/.venv/bin/pylint"
 
     lint.linters_by_ft = {
       javascript = { "eslint_d" },

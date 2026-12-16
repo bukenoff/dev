@@ -54,7 +54,6 @@ return {
       on_attach = on_attach,
     }
 
-
     lspconfig["clangd"].setup {
       on_attach = function(client, bufnr)
         client.server_capabilities.signatureHelpProvider = false
@@ -182,6 +181,13 @@ return {
       capabilities = capabilities,
     })
     vim.lsp.enable "roslyn_ls"
+
+    vim.lsp.config("prismals", {
+      cmd = { "prisma-language-server", "--stdio" },
+      filetypes = { "prisma" },
+      root_markers = { ".git", "package.json" },
+    })
+    vim.lsp.enable "prismals"
 
     vim.api.nvim_create_autocmd("LspAttach", {
       callback = function(args)
